@@ -1,0 +1,2 @@
+# Decisions v0.1
+Proposed, not approved. Native Windows Rust core; ONNX CPU candidate; shared face landmarks; iris horizontal assist; separate OpenTrack bridge; no proprietary model redistribution; no image uploads; one worker and latest-frame mailbox. 20 Hz tracking and 60 Hz output starting targets. Exact model artifact/runtime version, licensing and benchmark gates unresolved. Precision dual-eye model deferred. No implementation until v0.1 flow approved.
