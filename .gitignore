@@ -10,3 +10,6 @@
 *.log
 .env
 .env.*
+
+# Native model probe build artifacts
+/tools/model-probe/target/
