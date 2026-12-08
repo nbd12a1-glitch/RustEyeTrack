@@ -20,4 +20,4 @@ Model/vision probe: see [Stage 02](docs/STAGE_02.md) and [Stage 03](docs/STAGE_0
 CPU-only native webcam tracking, optional horizontal iris gaze assist, 9-point calibration, independent 60 Hz UDP output to OpenTrack, latest-frame processing, no background preview. Camera capture, head pose solver, calibration, continuous output and live FPS impact remain unverified/unimplemented.
 
 ## Licensing
-Project license not yet selected. Upstream reference repositories, model weights, runtime DLLs and fixture images are not redistributed.
+RustEyeTrack is licensed under [GPL-3.0-only](LICENSE). Official builds are intended to remain free of charge. Commercial use and redistribution remain permitted under GPL terms. See [third-party notices](THIRD_PARTY_NOTICES.md). Upstream reference repositories, model weights, runtime DLLs and fixture images are not redistributed.
