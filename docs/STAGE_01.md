@@ -1,0 +1,7 @@
+# Stage 01 — core foundation
+2026-12-08, May1 Windows 10 x64, i5-4690. Architecture and workflow v0.1 approved (APPROVAL.md).
+Rust stable 1.100.1, x86_64-pc-windows-gnu, isolated D:/AI_Workspace/tools/rust; no global PATH change.
+RED: cargo test --offline, exit 101, unresolved six core APIs before implementation.
+GREEN: cargo test --offline, 12 passed, 0 failed, 0 ignored. cargo build --release --offline exit 0. Zero third-party dependencies in this core.
+Core contract: Pose finite [x,y,z cm,yaw,pitch,roll deg] in OpenTrack convention; 48-byte little-endian packet; localhost UDP only. Latest<T> single-slot mailbox. Sample.at monotonic; reject old/duplicate samples. Gaze None indicates invalid eyes, gated off until explicitly enabled. Engine initial recenter, pause neutral, short stale hold 150 ms then 350 ms fade, horizontal gaze bounded to +/-10 degrees contribution. Head gains 2.5 yaw / 1.5 pitch; output bounds x/y/z +/-100 cm, yaw +/-180 and pitch +/-90. These are initial implementation defaults for tuning, not validated in game. OneEuro scalar filter is implemented and independently tested, not yet wired into pose processing.
+Not an end-user tracker: no camera, ONNX inference, pose geometry, calibration fit, median filter, output scheduler, GUI, game benchmark yet. Engine input is already a pose, not webcam pixels. Release build produces a library, not standalone EXE. No model weights published. Next: native model runtime smoke test and integration, continuous output, calibration, live tests.
