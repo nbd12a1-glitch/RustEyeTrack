@@ -1,0 +1,185 @@
+{
+  "schema_version": 2,
+  "diagram_type": "workflow",
+  "meta": {
+    "title": "RustEyeTrack v0.1 — proposed tracking flow",
+    "output": "workflow.html",
+    "quality_profile": "showcase"
+  },
+  "lanes": [
+    {
+      "id": "main",
+      "label": "Tracking pipeline"
+    },
+    {
+      "id": "fault",
+      "label": "Recovery / safety",
+      "variant": "exception"
+    }
+  ],
+  "mainPath": [
+    "start",
+    "frame",
+    "detect",
+    "pose",
+    "filter",
+    "send"
+  ],
+  "nodes": [
+    {
+      "id": "start",
+      "lane": "main",
+      "col": 0,
+      "type": "frontend",
+      "label": "Start",
+      "sublabel": "Check camera / model"
+    },
+    {
+      "id": "frame",
+      "lane": "main",
+      "col": 1,
+      "type": "backend",
+      "label": "Latest frame",
+      "sublabel": "Discard old frames"
+    },
+    {
+      "id": "detect",
+      "lane": "main",
+      "col": 2,
+      "type": "backend",
+      "label": "Face present?",
+      "sublabel": "ROI / confidence"
+    },
+    {
+      "id": "pose",
+      "lane": "main",
+      "col": 3,
+      "type": "backend",
+      "label": "Valid eyes?",
+      "sublabel": "Head + iris features"
+    },
+    {
+      "id": "filter",
+      "lane": "main",
+      "col": 4,
+      "type": "backend",
+      "label": "Fuse and filter",
+      "sublabel": "Calibrated pose"
+    },
+    {
+      "id": "send",
+      "lane": "main",
+      "col": 5,
+      "type": "messagebus",
+      "label": "UDP output",
+      "sublabel": "60 Hz"
+    },
+    {
+      "id": "fail",
+      "lane": "fault",
+      "col": 0,
+      "type": "security",
+      "label": "Stop with error",
+      "sublabel": "Retry manually"
+    },
+    {
+      "id": "lost",
+      "lane": "fault",
+      "col": 2,
+      "type": "security",
+      "label": "Face lost",
+      "sublabel": "Hold then fade"
+    },
+    {
+      "id": "head",
+      "lane": "fault",
+      "col": 3,
+      "type": "backend",
+      "label": "Head only",
+      "sublabel": "Suppress invalid gaze"
+    },
+    {
+      "id": "neutral",
+      "lane": "fault",
+      "col": 5,
+      "type": "backend",
+      "label": "Neutral output",
+      "sublabel": "Retry on next frame"
+    }
+  ],
+  "edges": [
+    {
+      "from": "start",
+      "to": "frame",
+      "label": "Ready"
+    },
+    {
+      "from": "frame",
+      "to": "detect"
+    },
+    {
+      "from": "detect",
+      "to": "pose",
+      "label": "Yes"
+    },
+    {
+      "from": "pose",
+      "to": "filter",
+      "label": "Yes"
+    },
+    {
+      "from": "filter",
+      "to": "send"
+    },
+    {
+      "from": "start",
+      "to": "fail",
+      "label": "Unavailable",
+      "role": "branch",
+      "variant": "dashed"
+    },
+    {
+      "from": "detect",
+      "to": "lost",
+      "label": "No",
+      "role": "branch",
+      "variant": "dashed"
+    },
+    {
+      "from": "pose",
+      "to": "head",
+      "label": "No",
+      "role": "branch",
+      "variant": "dashed"
+    },
+    {
+      "from": "head",
+      "to": "filter"
+    },
+    {
+      "from": "lost",
+      "to": "neutral",
+      "label": "Stale",
+      "role": "branch",
+      "variant": "dashed"
+    }
+  ],
+  "cards": [
+    {
+      "dot": "cyan",
+      "title": "Independent loops",
+      "items": [
+        "Vision consumes latest frame at 20 FPS target; output reads latest snapshot",
+        "Repeat capture until paused or stopped; recovery resets filters"
+      ]
+    },
+    {
+      "dot": "amber",
+      "title": "Calibration gate",
+      "items": [
+        "Uncalibrated or low-confidence gaze is disabled",
+        "Nine targets; reject poor quality; preserve prior valid calibration"
+      ]
+    }
+  ]
+}
