@@ -1,0 +1,12 @@
+# Local upstream clones, retain research notes only
+/references/*
+!/references/RESEARCH.md
+!/references/DEEP_RESEARCH.md
+/target/
+/models/
+*.onnx
+*.task
+*.npz
+*.log
+.env
+.env.*
