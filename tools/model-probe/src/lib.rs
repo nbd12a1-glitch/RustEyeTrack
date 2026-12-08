@@ -50,3 +50,6 @@ pub fn probe(env: &Environment, model: &Path, side: usize, threads: usize, runs:
     let percentile=|p:f64|times[((times.len() as f64*p).ceil() as usize).saturating_sub(1)];
     Ok(Stats{output_counts:counts,all_finite,p50_ms:percentile(0.5),p95_ms:percentile(0.95)})
 }
+
+mod vision;
+pub use vision::{Face, Vision};
