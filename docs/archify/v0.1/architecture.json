@@ -1,0 +1,198 @@
+{
+  "schema_version": 1,
+  "diagram_type": "architecture",
+  "meta": {
+    "title": "RustEyeTrack v0.1 — proposed architecture",
+    "output": "architecture.html",
+    "quality_profile": "showcase"
+  },
+  "components": [
+    {
+      "id": "camera",
+      "type": "external",
+      "label": "USB webcam",
+      "sublabel": "480p / 720p",
+      "pos": [
+        40,
+        100
+      ],
+      "size": [
+        130,
+        64
+      ]
+    },
+    {
+      "id": "capture",
+      "type": "backend",
+      "label": "Native capture",
+      "sublabel": "Latest frame only",
+      "pos": [
+        240,
+        100
+      ],
+      "size": [
+        150,
+        64
+      ]
+    },
+    {
+      "id": "vision",
+      "type": "backend",
+      "label": "Vision worker",
+      "sublabel": "BlazeFace + 478 mesh",
+      "pos": [
+        480,
+        100
+      ],
+      "size": [
+        170,
+        64
+      ]
+    },
+    {
+      "id": "fusion",
+      "type": "backend",
+      "label": "Pose and gaze",
+      "sublabel": "6DoF + iris assist",
+      "pos": [
+        740,
+        100
+      ],
+      "size": [
+        165,
+        64
+      ]
+    },
+    {
+      "id": "controls",
+      "type": "frontend",
+      "label": "Control panel",
+      "sublabel": "Start / pause / center",
+      "pos": [
+        740,
+        280
+      ],
+      "size": [
+        165,
+        64
+      ]
+    },
+    {
+      "id": "config",
+      "type": "database",
+      "label": "Local settings",
+      "sublabel": "Calibration + profile",
+      "pos": [
+        480,
+        280
+      ],
+      "size": [
+        170,
+        64
+      ]
+    },
+    {
+      "id": "output",
+      "type": "backend",
+      "label": "Output worker",
+      "sublabel": "60 Hz / stale watchdog",
+      "pos": [
+        1000,
+        100
+      ],
+      "size": [
+        165,
+        64
+      ]
+    },
+    {
+      "id": "bridge",
+      "type": "external",
+      "label": "OpenTrack",
+      "sublabel": "UDP 4242 / FreeTrack",
+      "pos": [
+        1000,
+        280
+      ],
+      "size": [
+        165,
+        64
+      ]
+    },
+    {
+      "id": "game",
+      "type": "external",
+      "label": "ETS2 / ATS",
+      "sublabel": "Cabin camera",
+      "pos": [
+        1000,
+        460
+      ],
+      "size": [
+        165,
+        64
+      ]
+    }
+  ],
+  "connections": [
+    {
+      "from": "camera",
+      "to": "capture",
+      "label": "Frames"
+    },
+    {
+      "from": "capture",
+      "to": "vision",
+      "label": "Mailbox"
+    },
+    {
+      "from": "vision",
+      "to": "fusion",
+      "label": "Landmarks"
+    },
+    {
+      "from": "fusion",
+      "to": "output",
+      "label": "Pose"
+    },
+    {
+      "from": "controls",
+      "to": "fusion",
+      "label": "Commands"
+    },
+    {
+      "from": "config",
+      "to": "fusion",
+      "label": "Calibration"
+    },
+    {
+      "from": "output",
+      "to": "bridge",
+      "label": "48 bytes"
+    },
+    {
+      "from": "bridge",
+      "to": "game",
+      "label": "FreeTrack"
+    }
+  ],
+  "cards": [
+    {
+      "dot": "emerald",
+      "title": "CPU budget",
+      "items": [
+        "Single inference worker; 1–2 threads, no spinning",
+        "Preview off in background; no GPU inference"
+      ]
+    },
+    {
+      "dot": "amber",
+      "title": "Local privacy and fallback",
+      "items": [
+        "Camera frames stay in RAM; no telemetry",
+        "Invalid gaze: head only; prolonged stale pose: neutral fade",
+        "Model parity, license and measured speed required before release"
+      ]
+    }
+  ]
+}
